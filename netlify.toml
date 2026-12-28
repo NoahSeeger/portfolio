@@ -18,11 +18,18 @@
   to = "/img/blog/picswipe/titel.webp"
   status = 301
 
+# The site used to live here; without this it stays online as a duplicate.
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "https://noahseeger.netlify.app/*"
+  to = "https://noahseeger.de/:splat"
+  status = 301
+  force = true
+
+# Every public page is a prerendered file. Anything else gets 404.html with a real 404.
+[[redirects]]
+  from = "/blog"
+  to = "/blog.html"
   status = 200
-  force = false
 
 [[headers]]
   for = "/assets/*"

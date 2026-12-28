@@ -52,6 +52,9 @@ export function TextReveal({ as: Tag = "p", children, content, className = "", d
     };
   }, [children]);
 
+  // Prerendered pages carry the plain text once, without the animation markup.
+  if (import.meta.env.SSR) return <Tag className={className}>{content ?? children}</Tag>;
+
   return (
     <Tag ref={ref} className={`text-reveal ${className}`} style={{ "--reveal-delay": `${delay}ms` }}>
       {!content && <span className="sr-only">{children}</span>}

@@ -7,11 +7,9 @@
 # Search engines: keep normal search visibility intact.
 User-agent: Googlebot
 Allow: /
-Disallow: /search
 
 User-agent: Bingbot
 Allow: /
-Disallow: /search
 
 User-agent: DuckDuckBot
 Allow: /
@@ -35,9 +33,11 @@ User-agent: CCBot
 Disallow: /
 
 # Default: allow other well-behaved crawlers to discover the public portfolio.
+# This includes AI search and user requests: OAI-SearchBot, ChatGPT-User,
+# Claude-SearchBot, Claude-User, PerplexityBot and Perplexity-User.
+# /search is crawlable on purpose: its noindex only works if crawlers can read it.
 User-agent: *
 Allow: /
-Disallow: /search
 
 # Help crawlers discover the published feed and pages.
 Sitemap: https://noahseeger.de/sitemap.xml

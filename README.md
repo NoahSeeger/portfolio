@@ -14,6 +14,9 @@ Personal portfolio, apps and notes. Built as a static site and hosted on Netlify
   article scroll effects use IntersectionObserver instead of per-scroll React updates.
 - **Native SVG cursors** pick up app gradients on hover. Theme switching uses
   a native circular View Transition. Reduced motion and unsupported browsers switch directly.
+- **Prerendered pages:** after the client build, `scripts/prerender.js` writes every public page
+  as finished HTML with title, canonical, JSON-LD and text, for crawlers and readers without
+  JavaScript. In the browser the app replaces that markup on start; it does not hydrate it.
 - **Light/dark themes**, following the system until a choice is saved. Self-hosted
   **Inter Variable** and **Source Serif 4**, with versioned asset filenames.
 - **Sharp + ExifTool privacy pipeline:** build copies lose GPS, camera and author
@@ -33,7 +36,7 @@ npm run dev
 
 | Command | Purpose |
 | --- | --- |
-| `npm run build` | Generate the production site in `dist/` |
+| `npm run build` | Generate the production site in `dist/`, including prerendered pages |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Check code quality |
 | `npm test` | Run the Node test suite |
@@ -66,7 +69,8 @@ Builds publish only the images a note uses, with metadata removed.
 To publish, move the folder from `drafts/` to `published/`. The publication date must have
 arrived and needs a timezone.
 
-- Optional fields: `heroImage`, `updatedDatetime` and `status: archived`.
+- Optional fields: `heroImage`, `updatedDatetime`, `status: archived` and `lang`.
+- Notes are German by default. Set `lang: en` for an English one.
 - Development previews drafts and future posts. Production excludes both;
   future posts need another build after their publication date.
 - Archived notes remain readable and searchable, but are marked noindex and omitted from RSS/sitemap.
@@ -82,6 +86,8 @@ task checkboxes are read-only. Raw HTML is not executed. See the [Markdown showc
 ## Deployment
 
 Netlify runs `npm run build` and publishes **only `dist/`**. Tests are a separate check.
+Unknown URLs get `404.html` with a real 404 status; there is no catch-all rewrite, so a new
+route also needs an entry in `getPages()` in `src/entry-server.jsx`.
 The build generates `/rss.xml` and `/sitemap.xml`; `SITE_URL` defaults to `https://noahseeger.de`.
 
 Imported raster images and images in `public/` are processed automatically without

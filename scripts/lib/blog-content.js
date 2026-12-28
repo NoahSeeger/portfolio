@@ -5,7 +5,7 @@ import { URL } from "node:url";
 
 const SUPPORTED_FIELDS = new Set([
   "title", "description", "pubDatetime", "updatedDatetime", "draft", "status",
-  "heroImage",
+  "heroImage", "lang",
 ]);
 
 const imageFormats = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
@@ -38,7 +38,7 @@ export function parsePost(raw, filePath, { inDrafts = false, slug = path.basenam
   for (const key of ["draft"]) {
     if (data[key] !== undefined && typeof data[key] !== "boolean") fail(`${key} must be true or false, without quotes.`);
   }
-  for (const key of ["heroImage", "status"]) {
+  for (const key of ["heroImage", "status", "lang"]) {
     if (data[key] !== undefined && typeof data[key] !== "string") fail(`${key} must be a string.`);
   }
   const used = new Map();
@@ -64,12 +64,13 @@ export function parsePost(raw, filePath, { inDrafts = false, slug = path.basenam
   }
   if (data.updatedDatetime && Date.parse(data.updatedDatetime) < Date.parse(data.pubDatetime)) fail("updatedDatetime must not precede pubDatetime.");
   if (data.status !== undefined && !["published", "archived"].includes(data.status)) fail("status must be published or archived.");
+  if (data.lang !== undefined && !["de", "en"].includes(data.lang)) fail("lang must be de or en.");
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) fail("Folder name must be a lowercase, hyphen-separated slug.");
   const content = raw.replace(/^\uFEFF/, "").slice(match[0].length).trim()
     .replace(/(!\[[^\]]*\]\()([^)\s]+)/g, (text, start, reference) => { const url = ownImage(reference); return url ? start + url : text; });
   // Preserve validated authoring fields; metadataOnly strips build-only fields.
   const metadata = { slug, title: data.title.trim(), description: data.description.trim(), pubDatetime: data.pubDatetime,
-    draft: inDrafts || data.draft === true, readTime: content ? Math.ceil(content.split(/\s+/).length / 200) : 0 };
+    lang: data.lang ?? "de", draft: inDrafts || data.draft === true, readTime: content ? Math.ceil(content.split(/\s+/).length / 200) : 0 };
   for (const key of ["updatedDatetime", "heroImage", "status"]) {
     if (data[key] !== undefined) metadata[key] = data[key];
   }

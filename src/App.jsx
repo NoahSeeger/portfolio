@@ -20,10 +20,10 @@ function Home() {
   return <Hero />;
 }
 
-function BlogPostWrapper() {
+function BlogPostWrapper({ initialContent }) {
   const { slug } = useParams();
   const post = getPostBySlug(slug);
-  const [loaded, setLoaded] = useState(null);
+  const [loaded, setLoaded] = useState(() => initialContent === undefined ? null : { slug, content: initialContent });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!post) return undefined;
@@ -60,32 +60,33 @@ function NotFound() {
   );
 }
 
-function App() {
+// The build renders every public page with StaticRouter and a post's text.
+function App({ Router = BrowserRouter, postContent, ...routerProps }) {
   return (
     <HelmetProvider>
       <ThemeProvider>
         <CustomCursor color="#368cff" />
-        <BrowserRouter>
+        <Router {...routerProps}>
           <SearchProvider>
-            <BlogRoutes />
+            <BlogRoutes postContent={postContent} />
           </SearchProvider>
-        </BrowserRouter>
+        </Router>
       </ThemeProvider>
     </HelmetProvider>
   );
 }
 
-function BlogRoutes() {
+function BlogRoutes({ postContent }) {
   const { pathname } = useLocation();
   return (
-    <HomeIntro enabled={pathname === "/"}>
+    <HomeIntro enabled={!import.meta.env.SSR && pathname === "/"}>
       <div className="relative w-full">
         <main className={`portfolio-main mx-auto${pathname === "/" ? " portfolio-main-home" : ""}`}>
           <Suspense fallback={<div className="min-h-[40vh]" aria-busy="true" />}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/blog" element={<BlogIndex />} />
-              <Route path="/blog/:slug" element={<BlogPostWrapper />} />
+              <Route path="/blog/:slug" element={<BlogPostWrapper initialContent={postContent} />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

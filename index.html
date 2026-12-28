@@ -14,6 +14,7 @@
     <style>
       html { background: var(--bg-primary, #fff); color-scheme: light; }
       html.dark { background: var(--bg-primary, #101010); color-scheme: dark; }
+      html[data-booting] #root { display: none; }
     </style>
     <script>
       (() => {
@@ -27,6 +28,7 @@
         document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).backgroundColor;
       })();
     </script>
+    <script>document.documentElement.dataset.booting = "";</script>
   </head>
   <body>
     <div id="root"></div>

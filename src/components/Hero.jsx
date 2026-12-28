@@ -30,7 +30,7 @@ function Hero() {
 
   return (
     <div className="portfolio-home">
-      <Seo />
+      <Seo type="profile" image="/og/home.jpg" />
       <section className="portfolio-hero">
         <div className="portfolio-portrait">
           <img src={profileImage} alt={t("hero_img_alt", "Noah Seeger")} decoding="async" />
