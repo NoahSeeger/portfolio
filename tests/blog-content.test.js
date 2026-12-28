@@ -22,7 +22,7 @@ function fixture(t) {
   write("published", "visible", post());
   write("published", "scheduled", post("FUTURE_SECRET_SENTINEL").replace("2026-01-01", "2999-01-01"));
   write("published", "flagged", post("FLAGGED_SECRET_SENTINEL", "draft: true\n"));
-  write("published", "archived", post("ARCHIVED_BODY_SENTINEL", "status: archived\n"));
+  write("published", "second", post("SECOND_BODY_SENTINEL"));
   // Folder membership alone must keep this out of production.
   write("drafts", "private", post("DRAFT_SECRET_SENTINEL", "draft: false\n"));
   return { root, write };
@@ -43,7 +43,7 @@ test("invalid metadata fails with a file-specific message", () => {
 
 test("production, development and exact publication boundary use explicit rules", (t) => {
   const { root, write } = fixture(t);
-  assert.deepEqual(readPosts(root, { now }).map((p) => p.slug).sort(), ["archived", "visible"]);
+  assert.deepEqual(readPosts(root, { now }).map((p) => p.slug).sort(), ["second", "visible"]);
   assert.equal(readPosts(root, { now, includeDrafts: true }).length, 5);
   assert.equal(readPosts(root, { now, includeDrafts: true }).find((p) => p.slug === "private").draft, true);
   write("published", "boundary", post().replace("2026-01-01T10:00:00Z", "2026-11-17T12:00:00Z"));
@@ -63,7 +63,8 @@ test("RSS and sitemap share visibility rules and escape XML/CDATA", (t) => {
   assert.match(rss, /https:\/\/example.test\/blog\/escaped#section/);
   assert.match(rss, /\]\]\]\]><!\[CDATA\[>/);
   for (const xml of Object.values(documents)) {
-    for (const hidden of ["scheduled", "flagged", "private", "archived"]) assert.ok(!xml.includes(`/blog/${hidden}`));
+    for (const hidden of ["scheduled", "flagged", "private"]) assert.ok(!xml.includes(`/blog/${hidden}`));
+    for (const visible of ["visible", "second", "escaped"]) assert.ok(xml.includes(`/blog/${visible}`), "every published note is listed");
     assert.ok(!xml.includes("Invalid Date"));
   }
   assert.throws(() => generateDocuments([], { siteUrl: "https://example.test/path" }), /SITE_URL/);
@@ -84,7 +85,7 @@ test("production build excludes secrets; initial bundle has metadata only", asyn
   };
   const initial = staticCode(entry);
   assert.ok(!initial.includes("VISIBLE_BODY_SENTINEL"));
-  assert.ok(!initial.includes("ARCHIVED_BODY_SENTINEL"));
+  assert.ok(!initial.includes("SECOND_BODY_SENTINEL"));
   assert.ok(all.includes("VISIBLE_BODY_SENTINEL"));
   assert.ok(outputs.some((item) => item.fileName === "rss.xml"));
   // An unusual mode name must not turn a production build into a draft preview.
@@ -102,7 +103,7 @@ test("local dev exposes draft previews and lazy article/search content", async (
     assert.equal(await index.loaders.private(), "DRAFT_SECRET_SENTINEL");
     const search = await server.ssrLoadModule("virtual:blog/search");
     assert.ok(search.default.some((p) => p.content === "DRAFT_SECRET_SENTINEL"));
-    assert.ok(search.default.some((p) => p.slug === "archived"), "search includes archived notes that are visible in the listing");
+    assert.ok(search.default.some((p) => p.slug === "second"), "search includes every note in the listing");
   } finally { await server.close(); }
 });
 
@@ -115,7 +116,7 @@ test("content fields fail closed on typos and invalid cover paths", () => {
 });
 
 test("removed taxonomy and special link fields are rejected; regular Markdown links work in RSS", () => {
-  for (const extra of ["tags: [one]", "category: project", "featured: true", "github: https://github.com/example/project", "liveDemo: https://example.test"]) {
+  for (const extra of ["status: archived", "tags: [one]", "category: project", "featured: true", "github: https://github.com/example/project", "liveDemo: https://example.test"]) {
     assert.throws(() => parsePost(post("body", `${extra}\n`), "example.md"), /Unknown frontmatter field/);
   }
   const parsed = parsePost(post("[Website](https://example.test) and [Source](https://github.com/example/project)"), "example.md");

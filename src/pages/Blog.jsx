@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import Seo from "../components/Seo";
 import { PostList } from "../components/PostList";
+import { ReadingProgress } from "../components/ReadingProgress";
 import { useReadingReveal } from "../hooks/useReadingReveal";
 import { remarkReadingSections } from "../lib/reading-sections";
 import "./BlogUI.css";
@@ -126,8 +127,9 @@ export function BlogPost({ post }) {
   return (
     <div className="reading-page reading-article-page">
       <Seo title={post.title} description={post.description} path={`/blog/${post.slug}`} image={post.heroImage}
-        type="article" noindex={post.status === "archived" || post.draft}
+        type="article" noindex={post.draft}
         article={{ publishedTime: post.pubDatetime, modifiedTime: post.updatedDatetime }} />
+      <ReadingProgress key={`progress-${post.slug}`} articleRef={articleRef} />
       <article key={post.slug} ref={articleRef}>
         <header className="reading-article-header" data-reading-reveal="">
           <div className="reading-eyebrow">
@@ -139,7 +141,6 @@ export function BlogPost({ post }) {
           <p className="reading-intro">{post.description}</p>
 
         </header>
-        {post.status === "archived" && <aside className="reading-archive-note">{t("posts_archived_notice")}</aside>}
         {post.heroImage && <figure className="reading-cover" data-reading-reveal="">
           <img src={post.heroImage} alt={post.title} width="1600" height="1000" loading="eager" fetchPriority="high" decoding="async" draggable="false" />
         </figure>}

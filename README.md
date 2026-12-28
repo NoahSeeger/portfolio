@@ -66,10 +66,9 @@ Builds publish only the images a note uses, with metadata removed.
 To publish, move the folder from `drafts/` to `published/`. The publication date must have
 arrived and needs a timezone.
 
-- Optional fields: `heroImage`, `updatedDatetime` and `status: archived`.
+- Optional fields: `heroImage` and `updatedDatetime`.
 - Development previews drafts and future posts. Production excludes both;
   future posts need another build after their publication date.
-- Archived notes remain readable and searchable, but are marked noindex and omitted from RSS/sitemap.
 - Invalid frontmatter stops the build. App links and colors live in `src/content/apps.js`.
 
 ## Markdown features

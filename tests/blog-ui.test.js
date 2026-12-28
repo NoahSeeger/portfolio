@@ -103,7 +103,8 @@ test("unified notes show the latest three entries and keep article navigation an
     assert.match(article, /href="https:\/\/github.com\/NoahSeeger\/PicSwipe"/);
     assert.ok(!article.includes("reading-links"), "links belong in Markdown, without a special header block");
     assert.ok(!article.includes("reading-topics"), "article tags are not rendered");
-    assert.ok(!article.includes("reading-progress"), "the decorative progress bar is removed");
+    assert.match(article, /class="reading-progress" aria-hidden="true"/);
+    assert.ok(!listing.includes("reading-progress"), "only articles show reading progress");
     assert.ok(!article.includes("category=project"), "articles share one notes navigation");
     assert.match(article, /data-reading-reveal=""/);
     assert.ok(!article.includes('href="/blog/picswipe"'), "related articles must not link to the current article");
