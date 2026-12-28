@@ -5,17 +5,17 @@
 # Preserve public image URLs after the lossless WebP conversion.
 [[redirects]]
   from = "/img/projects/bruno.png"
-  to = "/img/projects/bruno.webp"
+  to = "/img/blog/bruno/titel.webp"
   status = 301
 
 [[redirects]]
   from = "/img/projects/livo.png"
-  to = "/img/projects/livo.webp"
+  to = "/img/blog/livo/titel.webp"
   status = 301
 
 [[redirects]]
   from = "/img/projects/picswipe.png"
-  to = "/img/projects/picswipe.webp"
+  to = "/img/blog/picswipe/titel.webp"
   status = 301
 
 [[redirects]]
@@ -43,3 +43,18 @@
   for = "/sitemap.xml"
   [headers.values]
     Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[redirects]]
+  from = "/img/projects/bruno.webp"
+  to = "/img/blog/bruno/titel.webp"
+  status = 301
+
+[[redirects]]
+  from = "/img/projects/livo.webp"
+  to = "/img/blog/livo/titel.webp"
+  status = 301
+
+[[redirects]]
+  from = "/img/projects/picswipe.webp"
+  to = "/img/blog/picswipe/titel.webp"
+  status = 301

@@ -40,21 +40,31 @@ npm run dev
 
 ## Writing notes
 
-Drafts live in `src/content/blog/drafts/`, published notes in `src/content/blog/published/`.
+Every note is one folder with its text and images. The parent folder decides whether it is public.
+
+```text
+blog/
+  drafts/my-note/       gitignored, only on this machine
+    text.md
+    titel.jpg
+  published/my-note/    public, the folder name becomes the URL
+```
 
 ```markdown
 ---
 title: "A note"
 description: "A short summary."
 pubDatetime: 2026-11-18T12:00:00+01:00
-draft: true
 ---
 
 Write here. Add links directly: [Website](https://example.com).
 ```
 
-To publish, move the file to `published/`, remove `draft: true` or set it to `false`,
-and use a publication date that has arrived. Dates require a timezone.
+Use images by file name: `heroImage: titel.jpg` for the cover, `![Caption](photo.jpg)` in the text.
+Builds publish only the images a note uses, with metadata removed.
+
+To publish, move the folder from `drafts/` to `published/`. The publication date must have
+arrived and needs a timezone.
 
 - Optional fields: `heroImage`, `updatedDatetime` and `status: archived`.
 - Development previews drafts and future posts. Production excludes both;
@@ -67,7 +77,7 @@ and use a publication date that has arrived. Dates require a timezone.
 Headings, **bold**, *italic*, strikethrough, links, images, blockquotes, numbered
 and bulleted lists, task lists (`- [x]`), tables, horizontal rules and inline code.
 Supported fenced code languages get syntax highlighting and a copy button;
-task checkboxes are read-only. Raw HTML is not executed. See the [Markdown showcase](src/content/blog/drafts/markdown-feature-showcase.md) for examples.
+task checkboxes are read-only. Raw HTML is not executed. See the [Markdown showcase](blog/drafts/markdown-feature-showcase/text.md) for examples.
 
 ## Deployment
 
@@ -79,4 +89,4 @@ rewriting originals. Existing WebP is not re-encoded. `npm run strip-exif` is an
 optional maintenance command that **does** rewrite source images.
 
 Everything in `public/` is published, including unused assets: keep private files out.
-Draft exclusion does not hide source files in a public Git repository.
+Only the Markdown showcase is tracked in `blog/drafts/`.

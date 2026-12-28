@@ -66,7 +66,7 @@ export async function createMetadataTool({ executable } = {}) {
 // Explicit maintenance command only. Production builds sanitize copies instead.
 export async function stripMetadata(projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")) {
   const tool = await createMetadataTool();
-  const files = ["src/assets", "public"].flatMap((folder) => mediaFiles(path.join(projectRoot, folder)));
+  const files = ["src/assets", "public", "blog"].flatMap((folder) => mediaFiles(path.join(projectRoot, folder)));
   const cleaned = tool.clean(files);
   console.log(`Checked ${files.length} images: ${cleaned} cleaned, ${files.length - cleaned} already clean.`);
   return { total: files.length, cleaned, alreadyClean: files.length - cleaned };

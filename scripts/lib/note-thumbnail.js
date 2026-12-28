@@ -17,9 +17,8 @@ export function localCoverFile(root, image) {
 
 export async function noteThumbnail(root, file) {
   const real = await fs.realpath(file);
-  const publicRoot = await fs.realpath(path.join(root, "public"));
-  const relative = path.relative(publicRoot, real);
-  if (relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("Note covers must stay inside public/.");
+  const base = await fs.realpath(root);
+  if (!["public", "blog"].some((folder) => real.startsWith(path.join(base, folder) + path.sep))) throw new Error("Note covers must stay inside public/ or blog/.");
   const input = await fs.readFile(real);
   const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
   const key = createHash("sha256").update(input).update(JSON.stringify({ ...policy, versions: sharp.versions })).digest("hex");

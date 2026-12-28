@@ -27,3 +27,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Blog: Notizen, Diktate, Entwürfe und deren Bilder bleiben lokal
+/blog/rohtexte/
+/blog/drafts/*
+!/blog/drafts/markdown-feature-showcase/

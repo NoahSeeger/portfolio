@@ -6,6 +6,7 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { createServer } from "vite";
+import { readPosts } from "../scripts/lib/blog-content.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const shell = (element, route = "/blog") => React.createElement(HelmetProvider, null, React.createElement(MemoryRouter, { initialEntries: [route] }, element));
@@ -20,9 +21,11 @@ test("unified notes show the latest three entries and keep article navigation an
     assert.ok(!listing.includes("reading-topbar"), "notes have no duplicate sticky back bar");
     assert.match(listing, /href="\/blog\/picswipe"/);
     assert.match(listing, /href="\/rss.xml"/);
-    assert.equal((listing.match(/class="note-preview-paper note-preview-paper-image"/g) || []).length, 3, "notes with local covers show thumbnails in the index");
+    const localCovers = readPosts(root, { includeDrafts: true }).filter((post) => post.heroImage?.startsWith("/")).length;
+    assert.ok(localCovers > 0);
+    assert.equal((listing.match(/class="note-preview-paper note-preview-paper-image"/g) || []).length, localCovers, "notes with local covers show thumbnails in the index");
     assert.ok(listing.includes('loading="lazy"'), "closed cover thumbnails load lazily");
-    assert.ok(listing.includes("CC1101 und ein kleines Funk-Gadget"), "legacy category URLs must show the unified notes index");
+    assert.ok(listing.includes("Livo - Travel"), "legacy category URLs must show the unified notes index");
     const { default: Hero } = await server.ssrLoadModule("/src/components/Hero.jsx");
     const home = renderToString(shell(React.createElement(Hero), "/"));
     assert.match(home, /href="https:\/\/picswipe.noahseeger.de"/);
@@ -64,11 +67,11 @@ test("unified notes show the latest three entries and keep article navigation an
       assert.equal((navigation.match(/<a /g) || []).length, 1);
     }
     const { NotePreview } = await server.ssrLoadModule("/src/components/PostList.jsx");
-    const previewPost = { title: "Preview title", description: "Preview description", heroImage: "/img/projects/picswipe.webp" };
+    const previewPost = { title: "Preview title", description: "Preview description", heroImage: "/img/blog/picswipe/titel.webp" };
     const closedPreview = renderToString(React.createElement(NotePreview, { post: previewPost, expanded: false }));
     assert.ok(!closedPreview.includes("<img"), "closed previews must not request images");
     const expandedPreview = renderToString(React.createElement(NotePreview, { post: previewPost, expanded: true }));
-    assert.match(expandedPreview, /src="\/img\/projects\/picswipe.webp"/);
+    assert.match(expandedPreview, /src="\/img\/blog\/picswipe\/titel.webp"/);
     assert.match(expandedPreview, /Preview title/);
     assert.match(expandedPreview, /Preview description/);
     assert.match(expandedPreview, /inert=""/);
@@ -77,7 +80,7 @@ test("unified notes show the latest three entries and keep article navigation an
     assert.match(textPreview, /Preview description/);
     const { getPostBySlug } = await server.ssrLoadModule("/src/lib/blog.js");
     const { BlogPost } = await server.ssrLoadModule("/src/pages/Blog.jsx");
-    const post = { ...getPostBySlug("picswipe"), content: "## Test section\n\n[Website](https://picswipe.noahseeger.de) and [Source](https://github.com/NoahSeeger/PicSwipe)\n\nSome **strong** and *italic* text.\n\n```unknown\nplain code\n```\n\n| Column | Value |\n| --- | --- |\n| a | b |\n\n- [x] Checked task\n- [ ] Open task\n\n> A quote\n\n~~Removed~~\n\n1. First item\n2. Second item\n\n![Diagram](/img/projects/picswipe.webp)\n\n---\n\n### Subsection\n\nInline `value`" };
+    const post = { ...getPostBySlug("picswipe"), content: "## Test section\n\n[Website](https://picswipe.noahseeger.de) and [Source](https://github.com/NoahSeeger/PicSwipe)\n\nSome **strong** and *italic* text.\n\n```unknown\nplain code\n```\n\n| Column | Value |\n| --- | --- |\n| a | b |\n\n- [x] Checked task\n- [ ] Open task\n\n> A quote\n\n~~Removed~~\n\n1. First item\n2. Second item\n\n![Diagram](/img/blog/picswipe/titel.webp)\n\n---\n\n### Subsection\n\nInline `value`" };
     const article = renderToString(shell(React.createElement(BlogPost, { post }), "/blog/picswipe"));
     assert.match(article, /PicSwipe - iOS Gallery Sorter/);
     assert.match(article, /href="\/blog"/);

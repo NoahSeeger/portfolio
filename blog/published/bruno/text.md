@@ -2,8 +2,7 @@
 title: "Bruno - Body Transformation Tracker"
 description: "SwiftUI iOS app for tracking body transformation with progress photos and comparison view."
 pubDatetime: 2026-03-10T10:00:00+01:00
-heroImage: "/img/projects/bruno.webp"
-draft: false
+heroImage: titel.webp
 status: "archived"
 ---
 

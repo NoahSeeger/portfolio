@@ -2,7 +2,6 @@
 title: "Markdown features showcase"
 description: "A comprehensive test post demonstrating all available Markdown features, styling options, and blog system capabilities including headings, code blocks, images, tables, and more."
 pubDatetime: 2026-05-20T10:00:00+02:00
-draft: true
 ---
 
 This is a **comprehensive test post** showcasing every Markdown feature available in this blog system. Use this as a reference when writing new posts.
@@ -157,7 +156,7 @@ LIMIT 10;
 
 Below is an image embedded using standard Markdown syntax:
 
-![Project screenshot](/img/projects/bruno.webp)
+![Project screenshot](/img/blog/bruno/titel.webp)
 
 Images are responsive, use rounded corners, and load lazily within the reading column.
 

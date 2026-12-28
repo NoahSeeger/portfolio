@@ -4,6 +4,7 @@ import os from "node:os";
 import { URL } from "node:url";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { readPosts } from "./lib/blog-content.js";
 import { createMetadataTool, mediaFiles, imageExtensions } from "./strip-exif.js";
 
 const policy = { version: 1, maxDimension: 1920, lossless: true, effort: 4 };
@@ -80,6 +81,12 @@ export function mediaPlugin({ metadataToolFactory = createMetadataTool } = {}) {
     pending.set(key, operation);
     return operation;
   }
+  async function addImage(file, name, mayConvert) {
+    const result = await prepare(file, mayConvert);
+    const destination = name.slice(0, -path.extname(name).length) + result.extension;
+    publicFiles.push({ fileName: portable(destination), source: result.data });
+    if (destination !== name) urls.set(publicUrl(name), publicUrl(destination));
+  }
   async function readPublic(directory, relative = "") {
     let entries;
     try { entries = await fs.readdir(directory, { withFileTypes: true }); }
@@ -93,12 +100,11 @@ export function mediaPlugin({ metadataToolFactory = createMetadataTool } = {}) {
       if (entry.name.startsWith(".env") || /(?:_original|\.bak|\.md|\.map)$/i.test(entry.name)) throw new Error(`Unexpected private/source file in public: ${file}`);
       if (imageExtensions.has(path.extname(file).toLowerCase())) {
         // Fixed icon URLs and formats stay stable. Content images can become WebP.
-        const result = await prepare(file, portable(name).startsWith("img/"));
-        const destination = name.slice(0, -path.extname(name).length) + result.extension;
-        publicFiles.push({ fileName: portable(destination), source: result.data });
-        if (destination !== name) urls.set(publicUrl(name), publicUrl(destination));
+        await addImage(file, name, portable(name).startsWith("img/"));
       } else publicFiles.push({ fileName: portable(name), source: await fs.readFile(file) });
     }
+  }
+  function assertDistinct() {
     const names = publicFiles.map((file) => file.fileName);
     if (new Set(names).size !== names.length) throw new Error("Public image filenames collide after conversion; use distinct source basenames.");
   }
@@ -114,7 +120,12 @@ export function mediaPlugin({ metadataToolFactory = createMetadataTool } = {}) {
       temporary = await fs.mkdtemp(path.join(os.tmpdir(), "portfolio-media-"));
       cache = path.join(config.root, "node_modules/.cache/portfolio-media");
       await fs.mkdir(cache, { recursive: true });
-      try { await readPublic(path.join(config.root, "public")); }
+      try {
+        await readPublic(path.join(config.root, "public"));
+        // Only images that a visible note uses; drafts and leftovers stay private.
+        for (const image of readPosts(config.root).flatMap((post) => post.images)) await addImage(image.file, decodeURIComponent(image.url.slice(1)), true);
+        assertDistinct();
+      }
       catch (error) { await cleanup(); throw error; }
     },
     async load(id) {

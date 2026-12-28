@@ -61,10 +61,10 @@ test("thumbnails strip metadata, preserve originals and recover damaged cache en
 
 test("production emits hashed thumbnails only for published notes; dev can preview drafts", async (t) => {
   const { root, file } = await fixture(t);
-  for (const folder of ["published", "drafts"]) await fs.mkdir(path.join(root, "src/content/blog", folder), { recursive: true });
+  for (const folder of ["published/visible", "drafts/private"]) await fs.mkdir(path.join(root, "blog", folder), { recursive: true });
   const post = (title) => `---\ntitle: ${title}\ndescription: Summary\npubDatetime: 2000-01-01T00:00:00Z\nheroImage: /img/cover.jpg\n---\nBody`;
-  await fs.writeFile(path.join(root, "src/content/blog/published/visible.md"), post("Visible"));
-  await fs.writeFile(path.join(root, "src/content/blog/drafts/private.md"), post("PRIVATE_SENTINEL"));
+  await fs.writeFile(path.join(root, "blog/published/visible/text.md"), post("Visible"));
+  await fs.writeFile(path.join(root, "blog/drafts/private/text.md"), post("PRIVATE_SENTINEL"));
   await fs.writeFile(path.join(root, "index.html"), '<script type="module" src="/entry.js"></script>');
   await fs.writeFile(path.join(root, "entry.js"), 'import posts from "virtual:blog/index"; console.log(posts.map(post=>post.thumbnail));');
   const result = await build({ root, configFile: false, logLevel: "silent", plugins: [mediaPlugin(), blogPlugin()] });
@@ -85,5 +85,36 @@ test("production emits hashed thumbnails only for published notes; dev can previ
     await new Promise(setImmediate);
     const refreshed = await server.environments.client.transformRequest(url);
     assert.notEqual(refreshed.code, before, "editing a cover refreshes the dev thumbnail");
+  } finally { await server.close(); }
+});
+
+test("builds publish cleaned images of visible notes only; dev serves them from the folder", async (t) => {
+  const { root, file } = await fixture(t);
+  execFileSync(await exiftoolPath(), ["-Artist=Private", "-GPSLatitude=48.7", "-overwrite_original", file]);
+  const add = async (folder, date) => {
+    const directory = path.join(root, "blog", folder);
+    await fs.mkdir(directory, { recursive: true });
+    for (const name of ["photo.jpg", "unused.jpg"]) await fs.copyFile(file, path.join(directory, name));
+    await fs.writeFile(path.join(directory, "text.md"), `---\ntitle: T\ndescription: D\npubDatetime: ${date}\nheroImage: photo.jpg\n---\n![Photo](photo.jpg)`);
+  };
+  await add("published/visible", "2000-01-01T00:00:00Z");
+  await add("published/scheduled", "2999-01-01T00:00:00Z");
+  await add("drafts/private", "2000-01-01T00:00:00Z");
+  await fs.writeFile(path.join(root, "index.html"), '<script type="module" src="/entry.js"></script>');
+  await fs.writeFile(path.join(root, "entry.js"), 'import posts, { loaders } from "virtual:blog/index"; console.log(posts, loaders);');
+  await build({ root, configFile: false, logLevel: "silent", plugins: [mediaPlugin(), blogPlugin()] });
+  const images = path.join(root, "dist/img/blog");
+  assert.deepEqual(await fs.readdir(images), ["visible"]);
+  const [name, ...rest] = await fs.readdir(path.join(images, "visible"));
+  assert.match(name, /^photo\./); assert.equal(rest.length, 0, "unused images stay private");
+  (await createMetadataTool()).assertClean([path.join(images, "visible", name)]);
+  const server = await createServer({ root, configFile: false, logLevel: "silent", plugins: [blogPlugin()], server: { port: 0, host: "127.0.0.1" } });
+  try {
+    await server.listen();
+    const base = `http://127.0.0.1:${server.httpServer.address().port}/img/blog/private/`;
+    const response = await fetch(base + "photo.jpg");
+    assert.equal(response.headers.get("content-type"), "image/jpeg");
+    assert.ok((await response.arrayBuffer()).byteLength > 0);
+    assert.ok(!(await fetch(base + "unused.jpg")).headers.get("content-type")?.startsWith("image/"));
   } finally { await server.close(); }
 });
