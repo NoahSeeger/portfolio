@@ -1,43 +1,9 @@
-# Noah Seeger — crawl policy
+# Noah Seeger: crawl policy
 #
-# Public pages and published blog posts may be indexed by search engines.
-# Draft posts are not part of the production build and therefore cannot be crawled.
-# This file is a request to compliant crawlers; it is not access control.
-
-# Search engines: keep normal search visibility intact.
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: DuckDuckBot
-Allow: /
-
-# AI model training: do not use this site's content for model training.
-# OpenAI's training crawler; this does not block OAI-SearchBot.
-User-agent: GPTBot
-Disallow: /
-
-# Google control token for Gemini training and Gemini grounding.
-# This does not affect Google Search indexing or ranking.
-User-agent: Google-Extended
-Disallow: /
-
-# Anthropic's training crawler.
-User-agent: ClaudeBot
-Disallow: /
-
-# Common Crawl data is frequently used as a source for training datasets.
-User-agent: CCBot
-Disallow: /
-
-# Default: allow other well-behaved crawlers to discover the public portfolio.
-# This includes AI search and user requests: OAI-SearchBot, ChatGPT-User,
-# Claude-SearchBot, Claude-User, PerplexityBot and Perplexity-User.
+# Everything on this site is public: search engines, AI search and AI training
+# may use it. Drafts are not part of the production build.
 # /search is crawlable on purpose: its noindex only works if crawlers can read it.
 User-agent: *
 Allow: /
 
-# Help crawlers discover the published feed and pages.
 Sitemap: https://noahseeger.de/sitemap.xml
