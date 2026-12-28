@@ -52,7 +52,7 @@ test("every public page ships its content and metadata as HTML, without drafts",
   assert.equal(pages.length, posts.length + 4);
 
   const home = await read("index.html");
-  assert.match(one(home, /<title>(.*?)<\/title>/g), /^Noah Seeger · /);
+  assert.equal(one(home, /<title>(.*?)<\/title>/g), "Noah Seeger");
   assert.equal(one(home, /<h1[^>]*>(.*?)<\/h1>/g), "Noah Seeger");
   assert.match(home, /Student @ HdM Stuttgart, Mobile Media\./);
   assert.equal(one(home, /rel="canonical" href="(.*?)"/g), "https://noahseeger.de/");

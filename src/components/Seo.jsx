@@ -3,7 +3,6 @@ import { Helmet } from "react-helmet-async";
 
 export const SITE_URL = "https://noahseeger.de";
 export const SITE_NAME = "Noah Seeger";
-export const HOME_TITLE = "Noah Seeger · Portfolio, iOS apps and notes";
 export const DEFAULT_DESCRIPTION = "Portfolio of Noah Seeger, Mobile Media student at HdM Stuttgart. iOS apps like PicSwipe, Quanta and Birthday Calendar, plus notes on homelabbing, 3D printing and software.";
 
 const HOME_URL = `${SITE_URL}/`;
@@ -83,8 +82,8 @@ export default function Seo({
   article,
 }) {
   const canonical = absoluteUrl(path);
-  const fullTitle = path === "/" ? HOME_TITLE : `${title} · ${SITE_NAME}`;
-  const schema = buildSchema({ title: path === "/" ? HOME_TITLE : title, description, canonical, type, image, article, lang });
+  const fullTitle = path === "/" ? SITE_NAME : `${title} · ${SITE_NAME}`;
+  const schema = buildSchema({ title: path === "/" ? SITE_NAME : title, description, canonical, type, image, article, lang });
   const largeImage = image && type === "article";
 
   useEffect(() => {
