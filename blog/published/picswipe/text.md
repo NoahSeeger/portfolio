@@ -2,6 +2,7 @@
 title: "PicSwipe - iOS Gallery Sorter"
 description: "Tinder-style gallery sorter that helps you clean up your photo library by swiping left to delete and right to keep."
 pubDatetime: 2026-01-15T10:00:00+01:00
+lang: en
 heroImage: titel.webp
 ---
 

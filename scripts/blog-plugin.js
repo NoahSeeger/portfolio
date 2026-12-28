@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { URL } from "node:url";
+import sharp from "sharp";
 import { readPosts, metadataOnly } from "./lib/blog-content.js";
 import { generateDocuments } from "./generate-rss.js";
 import { localCoverFile, noteThumbnail } from "./lib/note-thumbnail.js";
@@ -8,6 +9,9 @@ import { localCoverFile, noteThumbnail } from "./lib/note-thumbnail.js";
 const prefix = "virtual:blog/";
 const imageTypes = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif" };
 const coverFile = (root, post) => post.images.find((image) => image.url === post.heroImage)?.file ?? localCoverFile(root, post.heroImage);
+// Link previews need a stable JPEG; several services do not accept WebP.
+const ogImage = (post) => `/og/${post.slug}.jpg`;
+
 export function blogPlugin() {
   let root;
   let development = false;
@@ -44,7 +48,7 @@ export function blogPlugin() {
         const entries = all.map((post, index) => {
           const cover = coverFile(root, post);
           if (cover) imports.push(`import thumbnail${index} from ${JSON.stringify(`${prefix}thumbnail/${post.slug}`)};`);
-          return `{...${JSON.stringify(metadataOnly(post))}${cover ? `, thumbnail: thumbnail${index}` : ""}}`;
+          return `{...${JSON.stringify(metadataOnly(post))}${cover ? `, thumbnail: thumbnail${index}, ogImage: ${JSON.stringify(ogImage(post))}` : ""}}`;
         });
         return `${imports.join("\n")}\nexport default [${entries.join(",")}];\nexport const loaders = {${loaders.join(",")}};`;
       }
@@ -95,7 +99,13 @@ export function blogPlugin() {
         for (const event of ["add", "change", "unlink"]) server.watcher.off(event, changed);
       });
     },
-    generateBundle() {
+    async generateBundle() {
+      for (const post of snapshot()) {
+        const cover = coverFile(root, post);
+        if (!cover) continue;
+        const source = await sharp(cover).autoOrient().resize({ width: 1200, withoutEnlargement: true }).flatten({ background: "#ffffff" }).jpeg({ quality: 85 }).toBuffer();
+        this.emitFile({ type: "asset", fileName: ogImage(post).slice(1), source });
+      }
       for (const [fileName, source] of Object.entries(generateDocuments(snapshot(), { now }))) {
         this.emitFile({ type: "asset", fileName, source });
       }

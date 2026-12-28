@@ -126,11 +126,11 @@ export function BlogPost({ post }) {
 
   return (
     <div className="reading-page reading-article-page">
-      <Seo title={post.title} description={post.description} path={`/blog/${post.slug}`} image={post.heroImage}
-        type="article" noindex={post.draft}
+      <Seo title={post.title} description={post.description} path={`/blog/${post.slug}`} image={post.ogImage ?? post.heroImage}
+        type="article" lang={post.lang} noindex={post.draft}
         article={{ publishedTime: post.pubDatetime, modifiedTime: post.updatedDatetime }} />
       <ReadingProgress key={`progress-${post.slug}`} articleRef={articleRef} />
-      <article key={post.slug} ref={articleRef}>
+      <article key={post.slug} ref={articleRef} lang={post.lang}>
         <header className="reading-article-header" data-reading-reveal="">
           <div className="reading-eyebrow">
             <time dateTime={post.pubDatetime}>{formatDateShort(post.pubDatetime, locale)}</time>

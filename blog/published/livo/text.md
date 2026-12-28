@@ -2,6 +2,7 @@
 title: "Livo - Travel & Goals Tracker"
 description: "A progressive web app for tracking countries visited and personal goals. Features an interactive map and Supabase backend."
 pubDatetime: 2026-02-20T10:00:00+01:00
+lang: en
 heroImage: titel.webp
 ---
 
